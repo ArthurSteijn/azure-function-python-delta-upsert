@@ -45,7 +45,6 @@ def todelta_http_trigger(req: func.HttpRequest) -> func.HttpResponse:
                                     infer_schema_length=10000,  # Increase schema inference length
                                     ignore_errors=True  
                                     )
-        source_pa = source_df.to_arrow()
         logging.info(f"INFO: df read successfully")
     except Exception as e:
         msg = f"INFO: df not read successfully: {e}"
@@ -57,7 +56,7 @@ def todelta_http_trigger(req: func.HttpRequest) -> func.HttpResponse:
         dt = DeltaTable(targetpath, storage_options={"account_key": ADLS_ACCOUNT_KEY}) 
         logging.info(f"INFO: delta table exists")
     except:
-        write_deltalake(targetpath, source_pa, mode="error", storage_options={"account_key": ADLS_ACCOUNT_KEY})      
+        write_deltalake(targetpath, source_df, mode="error", storage_options={"account_key": ADLS_ACCOUNT_KEY})      
         msg = "INFO: new delta table created successfully"
         logging.info(msg)
         return  func.HttpResponse(msg, status_code=200)
@@ -65,7 +64,7 @@ def todelta_http_trigger(req: func.HttpRequest) -> func.HttpResponse:
         try:      
             result = (
                 dt.merge(
-                    source=source_pa,
+                    source=source_df,
                     predicate=predicate,
                     source_alias="s",
                     target_alias="t",
